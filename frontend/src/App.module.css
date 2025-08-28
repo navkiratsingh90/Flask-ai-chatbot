@@ -1,0 +1,27 @@
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.main{
+  width: 100vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+}
+.left{
+  width: 260px;
+}
+.side{
+  width: calc(100% - 270px);
+}
+@media (max-width : 768px){
+  .side{
+    width: 100%;
+  }
+  .left{
+    width: 0;
+  }
+}

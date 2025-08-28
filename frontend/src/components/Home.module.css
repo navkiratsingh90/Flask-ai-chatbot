@@ -1,0 +1,258 @@
+/* HomePage.module.css */
+.appContainer {
+  display: flex;
+  height: 100vh;
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Sidebar Styles */
+.sidebar {
+  width: 280px;
+  background: linear-gradient(135deg, #000000, #009aff);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarContent {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.newChatBtn {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.newChatBtn:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.chatList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chatItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.3);
+  transition: background-color 0.2s;
+}
+
+.chatItem:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.chatAction {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.chatAction:hover {
+  opacity: 1;
+}
+
+.logoutBtn {
+  margin-top: auto;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.logoutBtn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Home Page Content Styles */
+.homeContainer {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+}
+
+.heroSection {
+  text-align: center;
+  margin-bottom: 60px;
+  padding: 30px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 154, 255, 0.2));
+  border-radius: 12px;
+}
+
+.title {
+  font-size: 2.8rem;
+  margin-bottom: 15px;
+  background: linear-gradient(to right, #ffffff, #009aff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  opacity: 0.8;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.featuresGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin-bottom: 60px;
+}
+
+.featureCard {
+  background-color: rgba(30, 30, 30, 0.7);
+  padding: 25px;
+  border-radius: 12px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.featureCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 154, 255, 0.15);
+}
+
+.featureIcon {
+  font-size: 2.5rem;
+  margin-bottom: 15px;
+}
+
+.featureCard h3 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+  color: #009aff;
+}
+
+.featureCard p {
+  opacity: 0.8;
+  line-height: 1.6;
+}
+
+.ctaSection {
+  text-align: center;
+  padding: 40px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 154, 255, 0.2));
+  border-radius: 12px;
+  margin-bottom: 50px;
+}
+
+.ctaSection h2 {
+  font-size: 2rem;
+  margin-bottom: 15px;
+}
+
+.ctaSection p {
+  margin-bottom: 25px;
+  opacity: 0.8;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ctaButton {
+  background: linear-gradient(135deg, #009aff, #0066ff);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ctaButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 154, 255, 0.3);
+}
+
+.statsSection {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.statItem {
+  padding: 20px;
+}
+
+.statNumber {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #009aff;
+  margin-bottom: 8px;
+}
+
+.statLabel {
+  opacity: 0.8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .appContainer {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+  
+  .sidebarContent {
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .logo {
+    margin-bottom: 0;
+    margin-right: auto;
+  }
+  
+  .chatList {
+    display: none;
+  }
+  
+  .featuresGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .statsSection {
+    flex-direction: column;
+    gap: 20px;
+  }
+}

@@ -1,0 +1,89 @@
+.chatContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #121314;
+  color: #fff;
+  height: 100vh;
+}
+
+.messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Chat bubble */
+.message {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+/* My messages (right aligned) */
+.myMessage {
+  align-self: flex-end;
+  background-color: #3a3b3e;
+  border-bottom-right-radius: 0;
+}
+
+/* Bot messages (left aligned) */
+.botMessage {
+  align-self: flex-start;
+  background-color: #2a2b2e;
+  border-bottom-left-radius: 0;
+}
+
+/* Input bar */
+.inputBar {
+  display: flex;
+  padding: 12px;
+  gap: 1rem;
+  background-color: #1e1f22;
+  border-top: 1px solid #2a2b2e;
+}
+
+.input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  background-color: #2a2b2e;
+  color: white;
+  font-size: 14px;
+}
+.clip{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background: #1a1a1a;
+  border-radius: 0.6rem;
+}
+.sendBtn {
+  margin-left: 10px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #3a82f6;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sendBtn:hover {
+  background-color: #2563eb;
+}
+@media (max-width: 768px){
+	.chatContainer{
+		padding-top: 1.5rem;
+	}
+}
