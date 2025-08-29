@@ -1,0 +1,21 @@
+.box {
+  background: #1e1e1e;   /* dark background */
+  color: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.box ul {
+  padding-left: 20px;  /* fixes bullets going outside */
+  margin: 0;
+}
+.chatmessage{
+	padding: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+.box li {
+  margin-bottom: 8px;
+}

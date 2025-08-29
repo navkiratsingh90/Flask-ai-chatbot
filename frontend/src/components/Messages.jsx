@@ -1,13 +1,24 @@
 import React, { useRef, useState } from "react";
 import styles from "./Messages.module.css";
 import { FaPaperclip } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import ChatMessage from "./ChatMessage";
 
 const Messages = () => {
-  const [messages, setMessages] = useState([
-    // { id: 1, text: "Hello! How can I help you today?", sender: "bot" },
-    // { id: 2, text: "Tell me a joke.", sender: "me" },
-    // { id: 3, text: "Why don’t skeletons fight each other? They don’t have the guts!", sender: "bot" },
-  ]);
+  const chat_id = useParams()
+  // console.log(chat_id);
+  const [allMessages,setAllMessages] = useState([
+    {
+      user_msg: "wow this is nice",
+      bot_response : "yeah this is nice"
+    }
+  ])
+  const [isLoading,setIsLoading] = useState(false)
+  const user_id = useSelector((state) => state.Auth.user_id)
+  const [message, setMessage] = useState("");
 
   const [input, setInput] = useState("");
   const fileInputRef = useRef(null);
@@ -16,7 +27,67 @@ const Messages = () => {
   const handleIconClick = () => {
     fileInputRef.current.click();
   };
+  const beautifyCode = (code) => {
+    try {
+      return prettier.format(code, {
+        parser: "babel",
+        plugins: [parserBabel],
+      });
+    } catch (err) {
+      console.error("Beautify error:", err);
+      return code;
+    }
+  };
+  const sendMessage = async (e) => {
+    // e.preventDefault();
+    setAllMessages(prev => [
+      ...prev,{
+        user_msg: message,
+        bot_response : "Loading..."
+      }
+    ])
+    try {
+      setIsLoading(true)
+      const res = await axios.post(`http://localhost:5000/api/chat/send`, {
+              user_id : user_id,
+              message : message,
+              chat_id : chat_id.id
+            }, {
+              headers: { "Content-Type": "application/json" },
+            }
+      );
+      
+      console.log(res.data); // success message
+      // handleMessage(res.data.respons)
+      let responseText = res.data.response
+      let finalText = res.data.response;
 
+  // if bot sends code in triple backticks
+  const codeMatch = responseText.match(/```([\s\S]*?)```/);
+  if (codeMatch) {
+    const rawCode = codeMatch[1];
+    const prettyCode = beautifyCode(rawCode);
+
+    // replace raw code with beautified code
+    finalText = responseText.replace(rawCode, prettyCode);
+  }
+      setAllMessages(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          bot_response: res.data.response   // replace "Loading..."
+        };
+        return updated;
+      });
+      toast.success(res.data.msg)
+    } catch (error) {
+      console.error(error);
+      // alert(error.response?.data?.error || "Signup failed");
+    }
+    finally{
+      setIsLoading(false)
+    }
+  };
   // Handle file selection
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -25,37 +96,29 @@ const Messages = () => {
       // You can upload the file or show a preview here
     }
   };
-  const handleSend = () => {
-    if (!input.trim()) return;
-
-    const newMessage = { id: Date.now(), text: input, sender: "me" };
-    setMessages([...messages, newMessage]);
-    setInput("");
-
-    // Simulated bot reply
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now() + 1, text: "Got it! 👍", sender: "bot" },
-      ]);
-    }, 1000);
-  };
   // const sendMessage = async (input)
 
   return (
     <div className={styles.chatContainer}>
       {/* Messages Area */}
       <div className={styles.messages}>
-        {messages.map((msg) => (
+
+        { allMessages.length > 0 ?
+        allMessages.map((msg) => (
           <div
             key={msg.id}
-            className={`${styles.message} ${
-              msg.sender === "me" ? styles.myMessage : styles.botMessage
-            }`}
+            className={`${styles.container}`}
           >
-            {msg.text}
+            <div className={`${styles.message} ${styles.myMessage}`}>
+              {msg.user_msg}
+            </div>
+            <div className={`${styles.message} ${styles.botMessage}` }>
+            <ChatMessage text={msg.bot_response} />
+
+            </div>
           </div>
-        ))}
+        )): 'no chats yet'
+      }
       </div>
 
       {/* Input Bar */}
@@ -75,11 +138,11 @@ const Messages = () => {
           type="text"
           className={styles.input}
           placeholder="Type a message..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
         />
-        <button onClick={() => sendMessage(input)} className={styles.sendBtn} >
+        <button onClick={() => sendMessage()} className={styles.sendBtn} >
           Send
         </button>
       </div>

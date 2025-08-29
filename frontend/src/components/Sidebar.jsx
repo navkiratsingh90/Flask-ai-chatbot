@@ -62,7 +62,7 @@ const Sidebar = () => {
   const handleDelete = async (chat_id) => {
     try {
       const res = await axios.delete(
-        `http://localhost:5000/deleteconvo/${chat_id}`,
+        `http://localhost:5000/api/chat/deleteconvo/${chat_id}`,
       );
 
       console.log(res.data); // success message.
@@ -75,7 +75,7 @@ const Sidebar = () => {
    const fetchChats = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/getconvo/${user_id}`,
+        `http://localhost:5000/api/chat/getconvo/${user_id}`,
       );
 
       console.log(res.data); // success message

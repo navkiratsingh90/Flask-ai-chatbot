@@ -28,12 +28,12 @@ const NewChat = ({onClose, option, chat_id, currChat}) => {
     try {
       const res = await (
         option === 'CREATE'
-          ? axios.post(`http://localhost:5000/create/${user_id}`, {
+          ? axios.post(`http://localhost:5000/api/chat/create/${user_id}`, {
               topic: formData.topic,
             }, {
               headers: { "Content-Type": "application/json" },
             })
-          : axios.put(`http://localhost:5000/edit/${chat_id}`, {
+          : axios.put(`http://localhost:5000/api/chat/edit/${chat_id}`, {
               topic: formData.topic,
             }, {
               headers: { "Content-Type": "application/json" },

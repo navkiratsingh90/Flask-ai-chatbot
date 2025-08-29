@@ -78,7 +78,10 @@
   cursor: pointer;
   transition: background 0.2s ease;
 }
-
+.container{
+  display: flex;
+  flex-direction: column;
+}
 .sendBtn:hover {
   background-color: #2563eb;
 }

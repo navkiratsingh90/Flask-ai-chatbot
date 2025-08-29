@@ -1,19 +1,30 @@
 from flask import Flask,request,jsonify
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity,decode_token, get_jwt
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity,decode_token,get_jwt
 import os
+# from google import genai
+import google.generativeai as genai
 from flask_cors import CORS
+from dotenv import load_dotenv
 from datetime import datetime,timedelta
 
 app = Flask(__name__)
+load_dotenv()  # loads .env file
+# client = genai.Client(os.getenv("GENAI_API_KEY"))
+# Configure with your API key
+genai.configure(api_key=os.getenv("GENAI_API_KEY"))
+
+# Use a model (choose gemini-1.5-flash or gemini-1.5-pro)
+model = genai.GenerativeModel("gemini-2.5-flash")
+
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///chatbot.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 CORS(app, origins="http://localhost:5173", supports_credentials=True)
 
 db = SQLAlchemy(app)
-app.config["JWT_SECRET_KEY"] = "super-secret-key"  # change this in production
+app.config["JWT_SECRET_KEY"] = os.getenv("SECRET_KEY")  
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
 
 jwt = JWTManager(app)
@@ -41,13 +52,14 @@ class Chat(db.Model):
 		user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
             
 class Message(db.Model):
-    __tablename__ = "messages"
+		__tablename__ = "messages"
     
-    msg_id = db.Column(db.Integer, primary_key=True)
-    user_msg = db.Column(db.String(500), nullable=False)
-    bot_response = db.Column(db.String(500), nullable=False)
-    date = db.Column(db.DateTime, default=datetime.utcnow)  
-    user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
+		msg_id = db.Column(db.Integer, primary_key=True)
+		user_msg = db.Column(db.String(500), nullable=False)
+		bot_response = db.Column(db.String(500), nullable=False)
+		date = db.Column(db.DateTime, default=datetime.utcnow)  
+		chat_id = db.Column(db.Integer, db.ForeignKey("Chats.chat_id"), nullable=False)
+		user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
 
 
 with app.app_context():
@@ -107,7 +119,7 @@ def getUser(id):
 		return jsonify({"msg": "User details fetched","user":user }),200
 
 
-@app.route('/create/<int:id>',methods=['POST'])
+@app.route('/api/chat/create/<int:id>',methods=['POST'])
 def createConvo(id):
 	data = request.get_json() 
 	topic = data.get('topic')
@@ -121,7 +133,7 @@ def createConvo(id):
 
 	return jsonify({"msg": "chat created successfully"})
 
-@app.route('/getconvo/<int:id>', methods = ['GET'])
+@app.route('/api/chat/getconvo/<int:id>', methods = ['GET'])
 # @jwt_required() 
 def getConvo(id):
 		if not id:
@@ -138,7 +150,7 @@ def getConvo(id):
 		return jsonify({"msg":"chats loaded successfully", "chat":all_chats}),200
 
 
-@app.route('/deleteconvo/<int:id>', methods=["DELETE"])
+@app.route('/api/chat/deleteconvo/<int:id>', methods=["DELETE"])
 def deleteConvo(id):
     convo = Chat.query.filter_by(chat_id=id).first()
 
@@ -150,7 +162,7 @@ def deleteConvo(id):
 
     return jsonify({"msg": "Chat deleted successfully"}), 200
 
-@app.route('/edit/<int:id>', methods = ["PUT"])
+@app.route('/api/chat/edit/<int:id>', methods = ["PUT"])
 def updateConvo(id):
 		print(id)
 		convo = Chat.query.filter_by(chat_id=id).first()
@@ -165,7 +177,7 @@ def updateConvo(id):
 		
 
 
-@app.route('/getConvo/<int:id>', methods = ["GET"])
+@app.route('/api/chat/getConvo/<int:id>', methods = ["GET"])
 def getConvoById(id):
         convo_id = id
         convo = Chat.query.filter_by(chat_id = convo_id).first()
@@ -178,7 +190,20 @@ def getConvoById(id):
         return jsonify({"chat_id": convo, "msg" : all_messages})
                 
         
+@app.route('/api/chat/send',methods= ["POST"])
+def sendMessage():
+	data = request.get_json()
+	user_id = data.get('user_id')
+	message = data.get('message')
+	chat_id = data.get('chat_id')
 
+	response = model.generate_content(message)
+
+	print(response.text)
+	new_chat = Message(user_msg = message, bot_response = response.text, chat_id = chat_id, user_id = user_id)
+	db.session.add(new_chat)
+	db.session.commit()
+	return jsonify({"msg" : "task done","response": response.text})
         
     
 if __name__ == "__main__":
