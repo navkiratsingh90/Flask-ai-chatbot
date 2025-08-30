@@ -41,15 +41,17 @@ const Login = () => {
           withCredentials: true, // if your backend sets cookies
         }
       );
-
-      console.log(res.data); // success message
-      dispatch(HandleToken({token: res.data.token, user: res.data.finalUser }))
-      // alert(res.data.msg);.
-      toast.success(res.data.msg)
+      if (res.statusText == "OK"){
+        console.log(res); // success message
+        dispatch(HandleToken({token: res.data.token, user: res.data.finalUser }))
+        // alert(res.data.msg);.
+        toast.success(res.data.msg)
+      }
+     
       navigate('/')
     } catch (error) {
       console.error(error);
-      toast.error(res.data.error)
+      toast.error(error.response.data.msg)
       // alert(error.response?.data?.error || "Signup failed");
     }
     // Add your login logic here

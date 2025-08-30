@@ -1,49 +1,29 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./Messages.module.css";
-import { FaPaperclip } from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import {  useParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import ChatMessage from "./ChatMessage";
+import Loader from "./Loader";
 
 const Messages = () => {
   const chat_id = useParams()
   // console.log(chat_id);
-  const [allMessages,setAllMessages] = useState([
-    {
-      user_msg: "wow this is nice",
-      bot_response : "yeah this is nice"
-    }
-  ])
+  const [allMessages,setAllMessages] = useState([])
   const [isLoading,setIsLoading] = useState(false)
+  const [isFetching,setIsFetching] = useState(false)
   const user_id = useSelector((state) => state.Auth.user_id)
   const [message, setMessage] = useState("");
 
-  const [input, setInput] = useState("");
-  const fileInputRef = useRef(null);
 
-  // Trigger file input click when clip icon is clicked
-  const handleIconClick = () => {
-    fileInputRef.current.click();
-  };
-  const beautifyCode = (code) => {
-    try {
-      return prettier.format(code, {
-        parser: "babel",
-        plugins: [parserBabel],
-      });
-    } catch (err) {
-      console.error("Beautify error:", err);
-      return code;
-    }
-  };
   const sendMessage = async (e) => {
     // e.preventDefault();
     setAllMessages(prev => [
       ...prev,{
         user_msg: message,
-        bot_response : "Loading..."
+        bot_response : ""
       }
     ])
     try {
@@ -59,52 +39,52 @@ const Messages = () => {
       
       console.log(res.data); // success message
       // handleMessage(res.data.respons)
-      let responseText = res.data.response
-      let finalText = res.data.response;
-
-  // if bot sends code in triple backticks
-  const codeMatch = responseText.match(/```([\s\S]*?)```/);
-  if (codeMatch) {
-    const rawCode = codeMatch[1];
-    const prettyCode = beautifyCode(rawCode);
-
-    // replace raw code with beautified code
-    finalText = responseText.replace(rawCode, prettyCode);
-  }
       setAllMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
-          bot_response: res.data.response   // replace "Loading..."
+          bot_response: res.data.response   
         };
         return updated;
       });
       toast.success(res.data.msg)
     } catch (error) {
       console.error(error);
-      // alert(error.response?.data?.error || "Signup failed");
+      toast.warn(error.response.data.msg)
     }
     finally{
       setIsLoading(false)
     }
+    setMessage("")
   };
-  // Handle file selection
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      console.log("Selected file:", file.name);
-      // You can upload the file or show a preview here
+  const fetchMessages = async () => {
+    try {
+      setIsFetching(true)
+      const res = await axios.get(
+        `http://localhost:5000/api/chat/getConvo/${chat_id.id}`,
+      );
+
+      console.log(res.data); 
+        setAllMessages(res.data.response)
+      // toast.success(res.data.msg)
+    } catch (error) {
+      console.error(error);
+    }finally{
+      setIsFetching(false)
     }
   };
-  // const sendMessage = async (input)
 
+  useEffect(() => {
+    fetchMessages()
+  },[chat_id.id])
+  if (isFetching) return <Loader/>
   return (
     <div className={styles.chatContainer}>
       {/* Messages Area */}
       <div className={styles.messages}>
 
         { allMessages.length > 0 ?
-        allMessages.map((msg) => (
+        allMessages.map((msg,idx) => (
           <div
             key={msg.id}
             className={`${styles.container}`}
@@ -112,10 +92,18 @@ const Messages = () => {
             <div className={`${styles.message} ${styles.myMessage}`}>
               {msg.user_msg}
             </div>
-            <div className={`${styles.message} ${styles.botMessage}` }>
-            <ChatMessage text={msg.bot_response} />
+            <div className={`${styles.message} ${styles.botMessage}`}>
 
+          
+              {isLoading && idx === allMessages.length - 1 && <div className={styles.loading}>
+              Loading
+              <span className={styles.dot}></span>
+              <span className={styles.dot}></span>
+              <span className={styles.dot}></span>
+            </div>}
+              <ChatMessage text={msg.bot_response} />
             </div>
+
           </div>
         )): 'no chats yet'
       }
@@ -123,27 +111,16 @@ const Messages = () => {
 
       {/* Input Bar */}
       <div className={styles.inputBar}>
-        <div className={styles.clip}>
-        <input
-        type="file"
-        ref={fileInputRef}
-        style={{ display: "none" }}
-        onChange={handleFileChange}
-      />
-          <span onClick={handleIconClick} style={{ fontSize: "20px", cursor: "pointer" }}>
-        <FaPaperclip/>
-      </span>
-        </div>
         <input
           type="text"
           className={styles.input}
-          placeholder="Type a message..."
+          placeholder="Ask Anything..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
         />
         <button onClick={() => sendMessage()} className={styles.sendBtn} >
-          Send
+          <FaArrowRight/>
         </button>
       </div>
     </div>

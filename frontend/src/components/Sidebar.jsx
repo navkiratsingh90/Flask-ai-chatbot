@@ -3,7 +3,7 @@ import styles from "./Sidebar.module.css";
 import { FiLogOut, FiPlus, FiMenu, FiX } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { handleChats, HandleLogoutInfo } from "../features/authSlice";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import NewChat from "./NewChat";
 import { toast } from "react-toastify";
 import axios from "axios";
@@ -20,6 +20,7 @@ const Sidebar = () => {
   const [chat_id,setChat_id] = useState(null)
   const [currChat,setcurrChat] = useState('')
   const [activeIndex, setActiveIndex] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
   const [conversations, setConversations] = useState([
     { id: 1, name: "Project Discussion" },
     { id: 2, name: "Hackathon Ideas" },
@@ -65,7 +66,7 @@ const Sidebar = () => {
         `http://localhost:5000/api/chat/deleteconvo/${chat_id}`,
       );
 
-      console.log(res.data); // success message.
+      console.log(res.data); 
       toast.success(res.data.msg)
 			fetchChats()
     } catch (error) {
@@ -129,9 +130,14 @@ const Sidebar = () => {
         <div className={styles.chatList}>
 
           {!chats ? <p>No chats</p> : chats.map((chat,index) => (
-            <div className={styles.chatBox} >
+             <Link className={styles.link} to={`/${chat.chat_id}`}>
+          <div
+          onClick={() => setSelectedIndex(index)}
+          className={`${selectedIndex === index ? styles.selected : ''} ${styles.chatBox}`}
+        >
+        
             <div key={chat.chat_id} className={styles.chatItem}>
-             <Link to={`/${chat.chat_id}`}> {chat.topic}</Link>
+             {chat.topic}
             </div>
             <div  className={styles.Editicon}
               >
@@ -142,6 +148,7 @@ const Sidebar = () => {
                   </div>
             </div>
             </div>
+            </Link>
           ))}
 
         </div>

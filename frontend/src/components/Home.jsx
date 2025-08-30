@@ -41,7 +41,7 @@ const HomePage = () => {
         <div className={styles.ctaSection}>
           <h2>Ready to get started?</h2>
           <p>Select a previous conversation or create a new one to begin chatting</p>
-          <button className={styles.ctaButton}>Start New Conversation</button>
+          <button onClick={() => alert("click on new Chat")} className={styles.ctaButton}>Start New Conversation</button>
         </div>
 
         <div className={styles.statsSection}>

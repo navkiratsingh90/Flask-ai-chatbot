@@ -1,21 +1,81 @@
-.box {
-  background: #1e1e1e;   /* dark background */
-  color: #fff;
-  padding: 15px;
-  border-radius: 8px;
-  line-height: 1.6;
+
+.chatmessage {
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 10px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e4e6eb;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.box ul {
-  padding-left: 20px;  /* fixes bullets going outside */
+.chatmessage ul {
+  padding-left: 20px;
   margin: 0;
 }
-.chatmessage{
-	padding: 0.5rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
+
+.chatmessage li {
+  margin-bottom: 6px;
+  font-size: 18px;
 }
-.box li {
-  margin-bottom: 8px;
+
+
+/* wrapper for code + copy button */
+.codeBlockWrapper {
+  position: relative;
+  border-radius: 8px;
+  overflow-x: auto;
+  background: #1e1e1e;
+  width: 100%;
 }
+
+.codeBlockWrapper pre {
+  margin: 0;
+  padding: 12px;
+  font-size: 14px;
+  overflow-x: auto;
+  white-space: pre-wrap;  /* wrap long code lines */
+  word-break: break-word;
+  box-sizing: border-box;
+}
+
+/* copy button */
+.copyButton {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+
+.copyButton:active {
+  background: #666;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .codeBlockWrapper pre {
+    font-size: 13px;
+    padding: 8px;
+  }
+
+  .copyButton {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+}
+
+

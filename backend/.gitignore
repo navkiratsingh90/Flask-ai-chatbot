@@ -1,4 +1,6 @@
-# Byte-compiled / optimized / DLL files
+# -----------------
+# Python
+# -----------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -53,14 +55,43 @@ coverage.xml
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# -----------------
+# Node / React / Next.js
+# -----------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.next/
+out/
+build/
+.cache/
+dist/
+*.tsbuildinfo
+
+# dotenv environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# -----------------
 # IDEs and editors
+# -----------------
 .vscode/
 .idea/
 *.sublime-project
 *.sublime-workspace
 
-# MacOS
+# -----------------
+# OS / Misc
+# -----------------
 .DS_Store
+Thumbs.db
 
+# -----------------
 # Logs
+# -----------------
 *.log

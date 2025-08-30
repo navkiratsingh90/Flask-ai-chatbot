@@ -91,10 +91,10 @@ def login():
 		userName = data.get('username')
 		password = data.get('password')
 		# print(f'{username}  {password}')
-		user = User.query.filter_by(  username = userName).first()
+		user = User.query.filter_by(  username = userName, password = password).first()
 		# print(user.username)
 		if not user:
-			return jsonify({"error": "user doesn't exists, try signup"})
+			return jsonify({"msg": "user doesn't exists, try signup"}),401
 		finalUser = {
 			"username": user.username,
 			"email": user.email,
@@ -152,15 +152,19 @@ def getConvo(id):
 
 @app.route('/api/chat/deleteconvo/<int:id>', methods=["DELETE"])
 def deleteConvo(id):
-    convo = Chat.query.filter_by(chat_id=id).first()
+		convo = Chat.query.filter_by(chat_id=id).first()
 
-    if not convo:
-        return jsonify({"error": "Chat not found"}), 404
+		if not convo:
+				return jsonify({"error": "Chat not found"}), 404
+		all_messages = Message.query.filter_by(chat_id = id).all()
+		for u in all_messages:
+			db.session.delete(u)
+			db.session.commit()
+				
+		db.session.delete(convo)   
+		db.session.commit()        
 
-    db.session.delete(convo)   
-    db.session.commit()        
-
-    return jsonify({"msg": "Chat deleted successfully"}), 200
+		return jsonify({"msg": "Chat deleted successfully"}), 200
 
 @app.route('/api/chat/edit/<int:id>', methods = ["PUT"])
 def updateConvo(id):
@@ -179,15 +183,25 @@ def updateConvo(id):
 
 @app.route('/api/chat/getConvo/<int:id>', methods = ["GET"])
 def getConvoById(id):
-        convo_id = id
-        convo = Chat.query.filter_by(chat_id = convo_id).first()
-        if not convo:
-            return jsonify({"error": "no such chat exists"})
-        all_msgs = Message.query.filter_by(chat_id = convo_id).all()
-        all_messages = []
-        for msg in all_msgs:
-                all_messages.append(msg)
-        return jsonify({"chat_id": convo, "msg" : all_messages})
+		convo_id = id
+		convo = Chat.query.filter_by(chat_id = id).first()
+		if not convo:
+				return jsonify({"error": "no such chat exists"})
+		all_msgs = Message.query.filter_by(chat_id = convo_id).all()
+		all_messages = []
+		for u in all_msgs:
+			dict = {
+				"msg_id":u.msg_id,
+				"chat_id": u.chat_id,
+				"user_msg": u.user_msg,
+				"bot_response": u.bot_response,
+				"date":u.date.isoformat(),
+				"user_id":u.user_id
+			}
+			all_messages.append(dict)
+
+		print(all_messages)
+		return jsonify({"msg": "success", "response": all_messages})
                 
         
 @app.route('/api/chat/send',methods= ["POST"])

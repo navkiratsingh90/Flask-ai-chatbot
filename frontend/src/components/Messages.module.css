@@ -1,92 +1,206 @@
+
 .chatContainer {
+  scroll-behavior: smooth;
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   background-color: #121314;
   color: #fff;
   height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;   /* ✅ use auto instead of scroll */
+  
+  /* Hide scrollbar across browsers */
+  -ms-overflow-style: none;  /* IE/Edge */
+  scrollbar-width: none;     /* Firefox */
 }
-
 .messages {
+  margin-top: 1rem;
   flex: 1;
-  padding: 16px;
+  scroll-behavior: smooth;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 400px;
+  width: 70%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  -ms-overflow-style: none;  /* IE/Edge */
+  scrollbar-width: none;   
 }
+
+/* .messages::-webkit-scrollbar {
+  display: none;  
+} */
 
 /* Chat bubble */
 .message {
-  max-width: 70%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 15px;
+  padding: 0.8rem 1.2rem;
+  border-radius: 1.2rem;
+  font-size: 1rem;
   line-height: 1.4;
   word-wrap: break-word;
+  max-width: 90%;
 }
 
 /* My messages (right aligned) */
 .myMessage {
   align-self: flex-end;
-  background-color: #3a3b3e;
-  border-bottom-right-radius: 0;
+  background-color: #585856;
 }
 
 /* Bot messages (left aligned) */
 .botMessage {
   align-self: flex-start;
-  background-color: #2a2b2e;
-  border-bottom-left-radius: 0;
+  max-width: 95%;
 }
 
 /* Input bar */
 .inputBar {
   display: flex;
-  padding: 12px;
-  gap: 1rem;
+  padding: 10px;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  border-radius: 2rem;
   background-color: #1e1f22;
   border-top: 1px solid #2a2b2e;
+  min-width: 350px;
+  width: 70%;
+  box-sizing: border-box;
+  margin-bottom: 1rem;
 }
 
 .input {
   flex: 1;
-  padding: 10px;
+  padding: 0rem 0rem 0rem 1rem;
   border-radius: 8px;
   border: none;
   outline: none;
-  background-color: #2a2b2e;
+  background-color: #1e1f22;
   color: white;
-  font-size: 14px;
+  height: 100%;
+  font-size: 18px;
+  min-width: 0; /* fixes shrinking on flex */
 }
-.clip{
+
+.clip {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 1rem;
+  padding: 0.6rem;
   background: #1a1a1a;
   border-radius: 0.6rem;
+  flex-shrink: 0;
 }
+
 .sendBtn {
-  margin-left: 10px;
-  padding: 10px 16px;
+  padding: 1rem;
   border: none;
-  border-radius: 8px;
+  border-radius: 50%;
   background-color: #3a82f6;
   color: white;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease;
+  /* flex-shrink: 0; */
 }
-.container{
-  display: flex;
-  flex-direction: column;
-}
+
 .sendBtn:hover {
   background-color: #2563eb;
 }
-@media (max-width: 768px){
-	.chatContainer{
-		padding-top: 1.5rem;
-	}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  /* padding: 1rem; */
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .chatContainer {
+    height: 100dvh; /* better for mobile with safe areas */
+    padding: 0;
+  }
+
+  .container {
+    padding: 0.8rem;
+    gap: 1rem;
+  }
+
+  .message {
+    font-size: 0.95rem;
+    padding: 0.6rem 1rem;
+    max-width: 100%;
+  }
+
+  .inputBar {
+    padding: 8px;
+    gap: 0.4rem;
+  }
+
+  .sendBtn {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .message {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .input {
+    font-size: 13px;
+  }
+
+  .sendBtn {
+    padding: 6px 10px;
+  }
+}
+
+.loading {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #2be296; /* your theme color */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dot {
+  display: inline-block;
+  text-align: end;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background-color: #2be296;
+  opacity: 0;
+  animation: blink 1.5s infinite;
+}
+
+/* apply delays based on position */
+.dot:nth-of-type(1) {
+  animation-delay: 0s;
+}
+.dot:nth-of-type(2) {
+  animation-delay: 0.3s;
+}
+.dot:nth-of-type(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes blink {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
 }
